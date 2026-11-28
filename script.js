@@ -555,29 +555,40 @@ function calculateLanded() {
     }
 }
 
-// Tab switching
+// ===== Tab switching =====
+const tabHome = document.getElementById('tab-home');
 const tabProfit = document.getElementById('tab-profit');
 const tabAds = document.getElementById('tab-ads');
 const tabReorder = document.getElementById('tab-reorder');
 const tabLanded = document.getElementById('tab-landed');
+const panelHome = document.getElementById('panel-home');
 const panelProfit = document.getElementById('panel-profit');
 const panelAds = document.getElementById('panel-ads');
 const panelReorder = document.getElementById('panel-reorder');
 const panelLanded = document.getElementById('panel-landed');
 
+const toolOpenButtons = document.querySelectorAll('.tool-open-btn');
+
 function showTab(tab) {
-    // Reset all
-    [tabProfit, tabAds, tabReorder, tabLanded].forEach(t => {
+    // Reset all tabs
+    [tabHome, tabProfit, tabAds, tabReorder, tabLanded].forEach(t => {
         t.classList.remove('active');
         t.setAttribute('aria-selected', 'false');
         t.setAttribute('tabindex', '-1');
     });
-    [panelProfit, panelAds, panelReorder, panelLanded].forEach(p => {
+    // Reset all panels
+    [panelHome, panelProfit, panelAds, panelReorder, panelLanded].forEach(p => {
         p.hidden = true;
         p.classList.remove('active');
     });
 
-    if (tab === 'profit') {
+    if (tab === 'home') {
+        tabHome.classList.add('active');
+        tabHome.setAttribute('aria-selected', 'true');
+        tabHome.setAttribute('tabindex', '0');
+        panelHome.hidden = false;
+        panelHome.classList.add('active');
+    } else if (tab === 'profit') {
         tabProfit.classList.add('active');
         tabProfit.setAttribute('aria-selected', 'true');
         tabProfit.setAttribute('tabindex', '0');
@@ -604,18 +615,27 @@ function showTab(tab) {
     }
 }
 
+tabHome.addEventListener('click', () => showTab('home'));
 tabProfit.addEventListener('click', () => showTab('profit'));
 tabAds.addEventListener('click', () => showTab('ads'));
 tabReorder.addEventListener('click', () => showTab('reorder'));
 tabLanded.addEventListener('click', () => showTab('landed'));
 
-[tabProfit, tabAds, tabReorder, tabLanded].forEach(btn => {
+[tabHome, tabProfit, tabAds, tabReorder, tabLanded].forEach(btn => {
     btn.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             const tab = btn.id.replace('tab-', '');
             showTab(tab);
         }
+    });
+});
+
+// Tool card open buttons
+toolOpenButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        showTab(tab);
     });
 });
 
