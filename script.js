@@ -31,6 +31,18 @@ function formatPercent(value) {
     return sign + formatted + '%';
 }
 
+function formatUnits(value) {
+    const sign = value < 0 ? '-' : '';
+    const formatted = Math.abs(value).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    return sign + formatted + ' units';
+}
+
+function formatDays(value) {
+    const sign = value < 0 ? '-' : '';
+    const formatted = Math.abs(value).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    return sign + formatted + ' days';
+}
+
 function validateInputs(values) {
     for (const value of values) {
         if (value === '' || value === null || isNaN(value) || value < 0) {
@@ -358,7 +370,10 @@ const reorderQty = document.getElementById('reorder-qty');
 
 function showReorderError(message) {
     reorderError.textContent = message;
-    [reorderDaysLeft, reorderStockout, reorderSafetyUnits, reorderPoint, reorderByDate, reorderQty].forEach(el => setStatValue(el, null));
+    [reorderDaysLeft, reorderStockout, reorderSafetyUnits, reorderPoint, reorderByDate, reorderQty].forEach(el => {
+        el.textContent = '—';
+        el.classList.remove('positive', 'warn', 'negative');
+    });
     reorderVerdict.textContent = '';
     reorderVerdict.className = 'ads-verdict';
     clearCardColors();
@@ -413,15 +428,12 @@ function calculateReorder() {
     const reorderBy = daysUntilReorder <= 0 ? 'Now' : formatDate(addDays(new Date(), daysUntilReorder));
     const suggestedQty = Math.ceil(dailySales * coverDays);
 
-    setStatValue(reorderDaysLeft, daysLeft, false);
-    setStatValue(reorderStockout, stockoutDate, false); // We'll override the text
+    reorderDaysLeft.textContent = formatDays(daysLeft);
     reorderStockout.textContent = formatDate(stockoutDate);
-    reorderStockout.classList.remove('positive', 'warn', 'negative');
-    setStatValue(reorderSafetyUnits, safetyUnits, false);
-    setStatValue(reorderPoint, reorderPointUnits, false);
+    reorderSafetyUnits.textContent = formatUnits(safetyUnits);
+    reorderPoint.textContent = formatUnits(reorderPointUnits);
     reorderByDate.textContent = reorderBy;
-    reorderByDate.classList.remove('positive', 'warn', 'negative');
-    setStatValue(reorderQty, suggestedQty, false);
+    reorderQty.textContent = formatUnits(suggestedQty);
 
     // Verdict
     const thresholdReorder = leadTime + safetyDays;
@@ -508,4 +520,7 @@ reorderCalculateBtn.addEventListener('click', calculateReorder);
 [adsAcos, adsRoas, adsCpc, adsCtr, adsConversion, adsBreakeven].forEach(el => setStatValue(el, null));
 
 // Initial state for reorder
-[reorderDaysLeft, reorderStockout, reorderSafetyUnits, reorderPoint, reorderByDate, reorderQty].forEach(el => setStatValue(el, null));
+[reorderDaysLeft, reorderStockout, reorderSafetyUnits, reorderPoint, reorderByDate, reorderQty].forEach(el => {
+    el.textContent = '—';
+    el.classList.remove('positive', 'warn', 'negative');
+});
