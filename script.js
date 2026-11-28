@@ -568,6 +568,8 @@ const panelReorder = document.getElementById('panel-reorder');
 const panelLanded = document.getElementById('panel-landed');
 
 const toolOpenButtons = document.querySelectorAll('.tool-open-btn');
+const heroTryProfit = document.getElementById('hero-try-profit');
+const heroSeeTools = document.getElementById('hero-see-tools');
 
 function showTab(tab) {
     // Reset all tabs
@@ -638,6 +640,31 @@ toolOpenButtons.forEach(btn => {
         showTab(tab);
     });
 });
+
+// Hero buttons
+heroTryProfit.addEventListener('click', () => {
+    loadExampleData();
+    showTab('profit');
+});
+
+heroSeeTools.addEventListener('click', () => {
+    const toolGrid = document.querySelector('.tool-grid');
+    if (toolGrid) {
+        toolGrid.scrollIntoView({ behavior: 'smooth' });
+    }
+});
+
+function loadExampleData() {
+    // Example: $25 product with typical costs
+    sellingPriceInput.value = '25.00';
+    productCostInput.value = '8.00';
+    shippingInput.value = '1.50';
+    referralFeeInput.value = '15.00';
+    fbaFeeInput.value = '3.25';
+    adSpendInput.value = '2.00';
+    syncSliderFromInput();
+    calculate();
+}
 
 adsCalculateBtn.addEventListener('click', calculateAds);
 reorderCalculateBtn.addEventListener('click', calculateReorder);

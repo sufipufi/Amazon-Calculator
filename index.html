@@ -12,7 +12,7 @@
 <body>
     <header class="top-bar">
         <div class="top-bar-inner">
-            <span class="tool-name">FBA Calculator</span>
+            <span class="tool-name">Seller Toolkit</span>
             <span class="accent-dot"></span>
         </div>
     </header>
@@ -27,31 +27,68 @@
         </nav>
 
         <div class="tab-panel active" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
-            <section class="card home-header">
-                <h1>Seller Toolkit</h1>
-                <p class="home-tagline">A set of calculators for Amazon sellers to analyze profit, ads, inventory, and sourcing costs.</p>
+            <!-- Hero section -->
+            <section class="hero">
+                <h1>Know your numbers before you spend a dollar</h1>
+                <p class="hero-subtitle">Calculators for Amazon sellers: profit, ads, inventory and sourcing</p>
+                <div class="hero-buttons">
+                    <button type="button" class="btn-primary hero-cta" id="hero-try-profit">Try the profit calculator</button>
+                    <button type="button" class="btn-secondary hero-cta" id="hero-see-tools">See all tools</button>
+                </div>
             </section>
 
+            <!-- Preview strip -->
+            <section class="preview-strip">
+                <p class="preview-label">Example: $25 product</p>
+                <div class="preview-stats">
+                    <article class="preview-stat">
+                        <div class="preview-stat-label">Profit per Unit</div>
+                        <div class="preview-stat-value">$7.25</div>
+                    </article>
+                    <article class="preview-stat">
+                        <div class="preview-stat-label">Margin</div>
+                        <div class="preview-stat-value">29%</div>
+                    </article>
+                    <article class="preview-stat">
+                        <div class="preview-stat-label">ROI</div>
+                        <div class="preview-stat-value">120.8%</div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Tool cards -->
             <div class="tool-grid">
                 <article class="card tool-card">
+                    <div class="tool-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </div>
                     <h3>Profit Calculator</h3>
                     <p>Enter your costs, fees, and price to see profit per unit, margin %, and ROI — with a price slider for quick what-if scenarios.</p>
                     <button type="button" class="btn-primary tool-open-btn" data-tab="profit">Open Profit Calculator</button>
                 </article>
 
                 <article class="card tool-card">
+                    <div class="tool-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
                     <h3>Ads Calculator</h3>
                     <p>Plug in ad spend, sales, clicks, impressions, and orders to get ACOS, ROAS, CPC, CTR, conversion rate, and a profitability verdict.</p>
                     <button type="button" class="btn-primary tool-open-btn" data-tab="ads">Open Ads Calculator</button>
                 </article>
 
                 <article class="card tool-card">
+                    <div class="tool-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    </div>
                     <h3>Reorder Planner</h3>
                     <p>Input current stock, daily sales, lead time, and safety days to see when you'll stock out, when to reorder, and how much to order.</p>
                     <button type="button" class="btn-primary tool-open-btn" data-tab="reorder">Open Reorder Planner</button>
                 </article>
 
                 <article class="card tool-card">
+                    <div class="tool-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
                     <h3>Landed Cost</h3>
                     <p>Calculate true landed cost per unit including freight, duty, and other fees — then see what percentage of your selling price it consumes.</p>
                     <button type="button" class="btn-primary tool-open-btn" data-tab="landed">Open Landed Cost</button>
