@@ -257,3 +257,137 @@ setStatValue(profitValue, null);
 setStatValue(marginValue, null);
 setStatValue(roiValue, null);
 renderTable();
+
+// ===== Ads Calculator =====
+const adsSpendInput = document.getElementById('ads-spend');
+const adsSalesInput = document.getElementById('ads-sales');
+const adsClicksInput = document.getElementById('ads-clicks');
+const adsImpressionsInput = document.getElementById('ads-impressions');
+const adsOrdersInput = document.getElementById('ads-orders');
+const adsMarginInput = document.getElementById('ads-margin');
+const adsCalculateBtn = document.getElementById('ads-calculate-btn');
+const adsError = document.getElementById('ads-error');
+const adsVerdict = document.getElementById('ads-verdict');
+
+const adsAcos = document.getElementById('ads-acos');
+const adsRoas = document.getElementById('ads-roas');
+const adsCpc = document.getElementById('ads-cpc');
+const adsCtr = document.getElementById('ads-ctr');
+const adsConversion = document.getElementById('ads-conversion');
+const adsBreakeven = document.getElementById('ads-breakeven');
+
+function showAdsError(message) {
+    adsError.textContent = message;
+    [adsAcos, adsRoas, adsCpc, adsCtr, adsConversion, adsBreakeven].forEach(el => setStatValue(el, null));
+    adsVerdict.textContent = '';
+    adsVerdict.className = 'ads-verdict';
+}
+
+function clearAdsError() {
+    adsError.textContent = '';
+}
+
+function calculateAds() {
+    const spend = parseFloat(adsSpendInput.value);
+    const sales = parseFloat(adsSalesInput.value);
+    const clicks = parseFloat(adsClicksInput.value);
+    const impressions = parseFloat(adsImpressionsInput.value);
+    const orders = parseFloat(adsOrdersInput.value);
+    const margin = parseFloat(adsMarginInput.value);
+
+    const inputs = [spend, sales, clicks, impressions, orders, margin];
+
+    if (!validateInputs(inputs)) {
+        showAdsError('Please fill in all fields with valid numbers (0 or greater).');
+        return;
+    }
+
+    if (margin > 100) {
+        showAdsError('Profit margin cannot exceed 100%.');
+        return;
+    }
+
+    clearAdsError();
+
+    const acos = sales > 0 ? (spend / sales) * 100 : null;
+    const roas = spend > 0 ? sales / spend : null;
+    const cpc = clicks > 0 ? spend / clicks : null;
+    const ctr = impressions > 0 ? (clicks / impressions) * 100 : null;
+    const conversion = clicks > 0 ? (orders / clicks) * 100 : null;
+    const breakeven = margin;
+
+    setStatValue(adsAcos, acos, true);
+    setStatValue(adsRoas, roas, false);
+    setStatValue(adsCpc, cpc, false);
+    setStatValue(adsCtr, ctr, true);
+    setStatValue(adsConversion, conversion, true);
+    setStatValue(adsBreakeven, breakeven, true);
+
+    // Verdict
+    if (acos === null) {
+        adsVerdict.textContent = 'Cannot calculate ACOS (ad sales is 0)';
+        adsVerdict.className = 'ads-verdict losing';
+    } else if (acos < breakeven) {
+        adsVerdict.textContent = 'Ads are profitable';
+        adsVerdict.className = 'ads-verdict profitable';
+    } else if (acos <= breakeven + 5) {
+        adsVerdict.textContent = 'Ads are barely breaking even';
+        adsVerdict.className = 'ads-verdict barely';
+    } else {
+        adsVerdict.textContent = 'Ads are losing money';
+        adsVerdict.className = 'ads-verdict losing';
+    }
+}
+
+// Tab switching
+const tabProfit = document.getElementById('tab-profit');
+const tabAds = document.getElementById('tab-ads');
+const panelProfit = document.getElementById('panel-profit');
+const panelAds = document.getElementById('panel-ads');
+
+function showTab(tab) {
+    if (tab === 'profit') {
+        tabProfit.classList.add('active');
+        tabProfit.setAttribute('aria-selected', 'true');
+        tabProfit.setAttribute('tabindex', '0');
+        tabAds.classList.remove('active');
+        tabAds.setAttribute('aria-selected', 'false');
+        tabAds.setAttribute('tabindex', '-1');
+        panelProfit.hidden = false;
+        panelProfit.classList.add('active');
+        panelAds.hidden = true;
+        panelAds.classList.remove('active');
+    } else {
+        tabAds.classList.add('active');
+        tabAds.setAttribute('aria-selected', 'true');
+        tabAds.setAttribute('tabindex', '0');
+        tabProfit.classList.remove('active');
+        tabProfit.setAttribute('aria-selected', 'false');
+        tabProfit.setAttribute('tabindex', '-1');
+        panelAds.hidden = false;
+        panelAds.classList.add('active');
+        panelProfit.hidden = true;
+        panelProfit.classList.remove('active');
+    }
+}
+
+tabProfit.addEventListener('click', () => showTab('profit'));
+tabAds.addEventListener('click', () => showTab('ads'));
+
+tabProfit.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        showTab('profit');
+    }
+});
+tabAds.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        showTab('ads');
+    }
+});
+
+adsCalculateBtn.addEventListener('click', calculateAds);
+
+// Initial state for ads
+[adsAcos, adsRoas, adsCpc, adsCtr, adsConversion, adsBreakeven].forEach(el => setStatValue(el, null));

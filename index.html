@@ -18,95 +18,169 @@
     </header>
 
     <main class="container">
-        <div class="dashboard">
-            <section class="card form-card">
-                <h2>Calculator</h2>
-                <form id="calculator-form">
-                    <div class="form-grid">
-                        <div class="input-group">
-                            <label for="product-name">Product Name</label>
-                            <input type="text" id="product-name" placeholder="Enter product name" required>
-                        </div>
-                        <div class="input-group">
-                            <label for="selling-price">Selling Price ($)</label>
-                            <div class="slider-group">
-                                <input type="range" id="selling-price-slider" min="0" max="500" step="1" value="0">
-                                <input type="number" id="selling-price" step="0.01" min="0" required>
+        <nav class="tabs" role="tablist" aria-label="Calculator tools">
+            <button role="tab" id="tab-profit" class="tab-btn active" aria-selected="true" aria-controls="panel-profit" tabindex="0">Profit Calculator</button>
+            <button role="tab" id="tab-ads" class="tab-btn" aria-selected="false" aria-controls="panel-ads" tabindex="-1">Ads Calculator</button>
+        </nav>
+
+        <div class="tab-panel active" id="panel-profit" role="tabpanel" aria-labelledby="tab-profit">
+            <div class="dashboard">
+                <section class="card form-card">
+                    <h2>Calculator</h2>
+                    <form id="calculator-form">
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label for="product-name">Product Name</label>
+                                <input type="text" id="product-name" placeholder="Enter product name" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="selling-price">Selling Price ($)</label>
+                                <div class="slider-group">
+                                    <input type="range" id="selling-price-slider" min="0" max="500" step="1" value="0">
+                                    <input type="number" id="selling-price" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label for="product-cost">Product Cost ($)</label>
+                                <input type="number" id="product-cost" step="0.01" min="0" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="shipping-to-amazon">Shipping to Amazon ($)</label>
+                                <input type="number" id="shipping-to-amazon" step="0.01" min="0" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="referral-fee">Referral Fee (%)</label>
+                                <input type="number" id="referral-fee" step="0.01" min="0" max="100" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="fba-fee">FBA Fee ($)</label>
+                                <input type="number" id="fba-fee" step="0.01" min="0" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="ad-spend">Ad Spend per Unit ($)</label>
+                                <input type="number" id="ad-spend" step="0.01" min="0" required>
                             </div>
                         </div>
+                        <p id="form-error" class="form-error" aria-live="polite"></p>
+                        <button type="button" id="save-btn" class="btn-primary">Save Product</button>
+                    </form>
+                </section>
+
+                <section class="card results-card">
+                    <h2>Results</h2>
+                    <div class="stats-row" id="results">
+                        <article class="stat-card">
+                            <div class="stat-label">Profit per Unit</div>
+                            <div class="stat-value" id="profit-value">—</div>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-label">Margin</div>
+                            <div class="stat-value" id="margin-value">—</div>
+                        </article>
+                        <article class="stat-card">
+                            <div class="stat-label">ROI</div>
+                            <div class="stat-value" id="roi-value">—</div>
+                        </article>
+                    </div>
+                </section>
+            </div>
+
+            <section class="card saved-card">
+                <div class="card-header">
+                    <h2>Saved Products</h2>
+                    <button type="button" id="clear-all-btn" class="btn-secondary">Clear All</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="saved-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Sell Price</th>
+                                <th>Cost</th>
+                                <th>Ship</th>
+                                <th>Referral %</th>
+                                <th>FBA Fee</th>
+                                <th>Ad Spend</th>
+                                <th>Profit</th>
+                                <th>Margin</th>
+                                <th>ROI</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="saved-tbody">
+                        </tbody>
+                    </table>
+                    <p id="empty-message" class="empty-message">No products saved yet.</p>
+                </div>
+            </section>
+        </div>
+
+        <div class="tab-panel" id="panel-ads" role="tabpanel" aria-labelledby="tab-ads" hidden>
+            <section class="card form-card">
+                <h2>Ads Calculator</h2>
+                <form id="ads-form">
+                    <div class="form-grid">
                         <div class="input-group">
-                            <label for="product-cost">Product Cost ($)</label>
-                            <input type="number" id="product-cost" step="0.01" min="0" required>
+                            <label for="ads-spend">Ad Spend ($)</label>
+                            <input type="number" id="ads-spend" step="0.01" min="0" required>
                         </div>
                         <div class="input-group">
-                            <label for="shipping-to-amazon">Shipping to Amazon ($)</label>
-                            <input type="number" id="shipping-to-amazon" step="0.01" min="0" required>
+                            <label for="ads-sales">Sales from Ads ($)</label>
+                            <input type="number" id="ads-sales" step="0.01" min="0" required>
                         </div>
                         <div class="input-group">
-                            <label for="referral-fee">Referral Fee (%)</label>
-                            <input type="number" id="referral-fee" step="0.01" min="0" max="100" required>
+                            <label for="ads-clicks">Clicks</label>
+                            <input type="number" id="ads-clicks" step="1" min="0" required>
                         </div>
                         <div class="input-group">
-                            <label for="fba-fee">FBA Fee ($)</label>
-                            <input type="number" id="fba-fee" step="0.01" min="0" required>
+                            <label for="ads-impressions">Impressions</label>
+                            <input type="number" id="ads-impressions" step="1" min="0" required>
                         </div>
                         <div class="input-group">
-                            <label for="ad-spend">Ad Spend per Unit ($)</label>
-                            <input type="number" id="ad-spend" step="0.01" min="0" required>
+                            <label for="ads-orders">Orders</label>
+                            <input type="number" id="ads-orders" step="1" min="0" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="ads-margin">Profit Margin Before Ads (%)</label>
+                            <input type="number" id="ads-margin" step="0.01" min="0" max="100" required>
                         </div>
                     </div>
-                    <p id="form-error" class="form-error" aria-live="polite"></p>
-                    <button type="button" id="save-btn" class="btn-primary">Save Product</button>
+                    <p id="ads-error" class="form-error" aria-live="polite"></p>
+                    <button type="button" id="ads-calculate-btn" class="btn-primary">Calculate</button>
                 </form>
             </section>
 
             <section class="card results-card">
                 <h2>Results</h2>
-                <div class="stats-row" id="results">
+                <div class="stats-row" id="ads-results">
                     <article class="stat-card">
-                        <div class="stat-label">Profit per Unit</div>
-                        <div class="stat-value" id="profit-value">—</div>
+                        <div class="stat-label">ACOS</div>
+                        <div class="stat-value" id="ads-acos">—</div>
                     </article>
                     <article class="stat-card">
-                        <div class="stat-label">Margin</div>
-                        <div class="stat-value" id="margin-value">—</div>
+                        <div class="stat-label">ROAS</div>
+                        <div class="stat-value" id="ads-roas">—</div>
                     </article>
                     <article class="stat-card">
-                        <div class="stat-label">ROI</div>
-                        <div class="stat-value" id="roi-value">—</div>
+                        <div class="stat-label">CPC</div>
+                        <div class="stat-value" id="ads-cpc">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">CTR</div>
+                        <div class="stat-value" id="ads-ctr">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Conversion Rate</div>
+                        <div class="stat-value" id="ads-conversion">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Break-even ACOS</div>
+                        <div class="stat-value" id="ads-breakeven">—</div>
                     </article>
                 </div>
+                <p id="ads-verdict" class="ads-verdict"></p>
             </section>
         </div>
-
-        <section class="card saved-card">
-            <div class="card-header">
-                <h2>Saved Products</h2>
-                <button type="button" id="clear-all-btn" class="btn-secondary">Clear All</button>
-            </div>
-            <div class="table-wrapper">
-                <table id="saved-table">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Sell Price</th>
-                            <th>Cost</th>
-                            <th>Ship</th>
-                            <th>Referral %</th>
-                            <th>FBA Fee</th>
-                            <th>Ad Spend</th>
-                            <th>Profit</th>
-                            <th>Margin</th>
-                            <th>ROI</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody id="saved-tbody">
-                    </tbody>
-                </table>
-                <p id="empty-message" class="empty-message">No products saved yet.</p>
-            </div>
-        </section>
     </main>
 
     <script src="script.js"></script>

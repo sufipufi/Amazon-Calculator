@@ -75,6 +75,48 @@ body {
     padding: 20px;
 }
 
+/* Tabs */
+.tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-light);
+    padding: 0 4px;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 12px 20px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    font-family: inherit;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.tab-btn:hover {
+    color: var(--text-primary);
+}
+
+.tab-btn.active {
+    color: var(--accent-orange);
+    border-bottom-color: var(--accent-orange);
+}
+
+.tab-btn:focus-visible {
+    outline: 2px solid var(--accent-orange);
+    outline-offset: 2px;
+    border-radius: 4px 4px 0 0;
+}
+
+.tab-panel[hidden] {
+    display: none;
+}
+
 .dashboard {
     display: grid;
     grid-template-columns: 1fr;
@@ -273,6 +315,12 @@ body {
     }
 }
 
+@media (min-width: 800px) {
+    #ads-results.stats-row {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
 .stat-card {
     background: var(--bg-page);
     border: 1px solid var(--border-light);
@@ -308,6 +356,34 @@ body {
 
 .stat-value.negative {
     color: var(--profit-red);
+}
+
+.ads-verdict {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+    min-height: 1.5em;
+}
+
+.ads-verdict.profitable {
+    background: rgba(6, 125, 98, 0.1);
+    color: var(--profit-green);
+    border: 1px solid rgba(6, 125, 98, 0.2);
+}
+
+.ads-verdict.barely {
+    background: rgba(199, 130, 14, 0.1);
+    color: var(--profit-amber);
+    border: 1px solid rgba(199, 130, 14, 0.2);
+}
+
+.ads-verdict.losing {
+    background: rgba(177, 39, 4, 0.1);
+    color: var(--profit-red);
+    border: 1px solid rgba(177, 39, 4, 0.2);
 }
 
 .table-wrapper {
@@ -352,7 +428,7 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.04em;
     font-size: 0.6875rem;
-    white-space: nowrap;
+    white-space: nowrap.
 }
 
 #saved-table tbody tr {
@@ -364,7 +440,7 @@ body {
 }
 
 #saved-table tbody tr:last-child td {
-    border-bottom: none;
+    border-bottom: none.
 }
 
 #saved-table .profit-positive {
@@ -386,12 +462,12 @@ body {
     font-size: 1rem;
     line-height: 1;
     border-radius: 4px;
-    transition: color 0.15s, background-color 0.15s;
+    transition: color 0.15s, background-color 0.15s.
 }
 
 .delete-btn:hover {
     color: var(--profit-red);
-    background: rgba(177, 39, 4, 0.08);
+    background: rgba(177, 39, 4, 0.08).
 }
 
 .empty-message {
@@ -422,5 +498,16 @@ body {
 
     .stats-row {
         grid-template-columns: 1fr;
+    }
+
+    .tabs {
+        overflow-x: auto;
+        white-space: nowrap;
+        padding: 0 12px;
+    }
+
+    .tab-btn {
+        flex-shrink: 0;
+        padding: 12px 16px;
     }
 }
