@@ -10,3 +10,4 @@ I'm a beginner learning HTML, CSS and JavaScript. Follow these guidelines:
 - Write simple code with normal variable names, like a person would write it
 - Keep comments short and only where needed
 - Explain what you changed in 2-3 sentences after each step
+- **Ask before pushing to GitHub** — never push without explicit confirmation

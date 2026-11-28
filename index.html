@@ -22,6 +22,7 @@
             <button role="tab" id="tab-profit" class="tab-btn active" aria-selected="true" aria-controls="panel-profit" tabindex="0">Profit Calculator</button>
             <button role="tab" id="tab-ads" class="tab-btn" aria-selected="false" aria-controls="panel-ads" tabindex="-1">Ads Calculator</button>
             <button role="tab" id="tab-reorder" class="tab-btn" aria-selected="false" aria-controls="panel-reorder" tabindex="-1">Reorder Planner</button>
+            <button role="tab" id="tab-landed" class="tab-btn" aria-selected="false" aria-controls="panel-landed" tabindex="-1">Landed Cost</button>
         </nav>
 
         <div class="tab-panel active" id="panel-profit" role="tabpanel" aria-labelledby="tab-profit">
@@ -243,6 +244,79 @@
                     </article>
                 </div>
                 <p id="reorder-verdict" class="ads-verdict"></p>
+            </section>
+        </div>
+
+        <div class="tab-panel" id="panel-landed" role="tabpanel" aria-labelledby="tab-landed" hidden>
+            <section class="card form-card">
+                <h2>Landed Cost</h2>
+                <form id="landed-form">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="landed-cost-per-unit">Product Cost per Unit ($)</label>
+                            <input type="number" id="landed-cost-per-unit" step="0.01" min="0" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="landed-units">Units Ordered</label>
+                            <input type="number" id="landed-units" step="1" min="1" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="landed-freight">Total Shipping/Freight ($)</label>
+                            <input type="number" id="landed-freight" step="0.01" min="0" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="landed-duty-rate">Import Duty Rate (%)</label>
+                            <input type="number" id="landed-duty-rate" step="0.01" min="0" max="100" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="landed-other-costs">Other Costs Total ($)</label>
+                            <input type="number" id="landed-other-costs" step="0.01" min="0" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="landed-selling-price">Selling Price per Unit ($)</label>
+                            <input type="number" id="landed-selling-price" step="0.01" min="0.01" required>
+                        </div>
+                    </div>
+                    <p id="landed-error" class="form-error" aria-live="polite"></p>
+                    <button type="button" id="landed-calculate-btn" class="btn-primary">Calculate</button>
+                </form>
+            </section>
+
+            <section class="card results-card">
+                <h2>Results</h2>
+                <div class="stats-row" id="landed-results">
+                    <article class="stat-card">
+                        <div class="stat-label">Product Total</div>
+                        <div class="stat-value" id="landed-product-total">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Freight</div>
+                        <div class="stat-value" id="landed-freight-cost">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Import Duty</div>
+                        <div class="stat-value" id="landed-duty">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Other Costs</div>
+                        <div class="stat-value" id="landed-other">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Total Order Cost</div>
+                        <div class="stat-value" id="landed-total-cost">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Landed Cost per Unit</div>
+                        <div class="stat-value" id="landed-per-unit">—</div>
+                    </article>
+                </div>
+                <div class="stats-row" id="landed-percent-row">
+                    <article class="stat-card" id="landed-percent-card">
+                        <div class="stat-label">Landed Cost as % of Price</div>
+                        <div class="stat-value" id="landed-percent">—</div>
+                    </article>
+                </div>
+                <p id="landed-verdict" class="ads-verdict"></p>
             </section>
         </div>
     </main>

@@ -458,22 +458,121 @@ function calculateReorder() {
     }
 }
 
+// ===== Landed Cost =====
+const landedCostPerUnitInput = document.getElementById('landed-cost-per-unit');
+const landedUnitsInput = document.getElementById('landed-units');
+const landedFreightInput = document.getElementById('landed-freight');
+const landedDutyRateInput = document.getElementById('landed-duty-rate');
+const landedOtherCostsInput = document.getElementById('landed-other-costs');
+const landedSellingPriceInput = document.getElementById('landed-selling-price');
+const landedCalculateBtn = document.getElementById('landed-calculate-btn');
+const landedError = document.getElementById('landed-error');
+const landedVerdict = document.getElementById('landed-verdict');
+const landedPercentCard = document.getElementById('landed-percent-card');
+
+const landedProductTotal = document.getElementById('landed-product-total');
+const landedFreightCost = document.getElementById('landed-freight-cost');
+const landedDuty = document.getElementById('landed-duty');
+const landedOther = document.getElementById('landed-other');
+const landedTotalCost = document.getElementById('landed-total-cost');
+const landedPerUnit = document.getElementById('landed-per-unit');
+const landedPercent = document.getElementById('landed-percent');
+
+function showLandedError(message) {
+    landedError.textContent = message;
+    [landedProductTotal, landedFreightCost, landedDuty, landedOther, landedTotalCost, landedPerUnit, landedPercent].forEach(el => {
+        el.textContent = '—';
+        el.classList.remove('positive', 'warn', 'negative');
+    });
+    landedVerdict.textContent = '';
+    landedVerdict.className = 'ads-verdict';
+    landedPercentCard.classList.remove('positive', 'warn', 'negative');
+}
+
+function clearLandedError() {
+    landedError.textContent = '';
+}
+
+function calculateLanded() {
+    const costPerUnit = parseFloat(landedCostPerUnitInput.value);
+    const units = parseFloat(landedUnitsInput.value);
+    const freight = parseFloat(landedFreightInput.value);
+    const dutyRate = parseFloat(landedDutyRateInput.value);
+    const otherCosts = parseFloat(landedOtherCostsInput.value);
+    const sellingPrice = parseFloat(landedSellingPriceInput.value);
+
+    const inputs = [costPerUnit, units, freight, dutyRate, otherCosts, sellingPrice];
+
+    if (!validateInputs(inputs)) {
+        showLandedError('Please fill in all fields with valid numbers (0 or greater).');
+        return;
+    }
+
+    if (units < 1) {
+        showLandedError('Units ordered must be at least 1.');
+        return;
+    }
+
+    if (sellingPrice <= 0) {
+        showLandedError('Selling price must be greater than 0.');
+        return;
+    }
+
+    if (dutyRate > 100) {
+        showLandedError('Import duty rate cannot exceed 100%.');
+        return;
+    }
+
+    clearLandedError();
+
+    const productTotal = costPerUnit * units;
+    const importDuty = productTotal * (dutyRate / 100);
+    const totalOrderCost = productTotal + freight + importDuty + otherCosts;
+    const landedCostPerUnit = totalOrderCost / units;
+    const percentOfPrice = (landedCostPerUnit / sellingPrice) * 100;
+
+    landedProductTotal.textContent = formatMoney(productTotal);
+    landedFreightCost.textContent = formatMoney(freight);
+    landedDuty.textContent = formatMoney(importDuty);
+    landedOther.textContent = formatMoney(otherCosts);
+    landedTotalCost.textContent = formatMoney(totalOrderCost);
+    landedPerUnit.textContent = formatMoney(landedCostPerUnit);
+    landedPercent.textContent = formatPercent(percentOfPrice);
+
+    // Color the percent card based on thresholds
+    if (percentOfPrice <= 25) {
+        landedVerdict.textContent = 'Strong sourcing cost';
+        landedVerdict.className = 'ads-verdict profitable';
+        landedPercentCard.classList.add('positive');
+    } else if (percentOfPrice <= 35) {
+        landedVerdict.textContent = 'Okay, watch your margin';
+        landedVerdict.className = 'ads-verdict barely';
+        landedPercentCard.classList.add('warn');
+    } else {
+        landedVerdict.textContent = 'Landed cost is too high for this price';
+        landedVerdict.className = 'ads-verdict losing';
+        landedPercentCard.classList.add('negative');
+    }
+}
+
 // Tab switching
 const tabProfit = document.getElementById('tab-profit');
 const tabAds = document.getElementById('tab-ads');
 const tabReorder = document.getElementById('tab-reorder');
+const tabLanded = document.getElementById('tab-landed');
 const panelProfit = document.getElementById('panel-profit');
 const panelAds = document.getElementById('panel-ads');
 const panelReorder = document.getElementById('panel-reorder');
+const panelLanded = document.getElementById('panel-landed');
 
 function showTab(tab) {
     // Reset all
-    [tabProfit, tabAds, tabReorder].forEach(t => {
+    [tabProfit, tabAds, tabReorder, tabLanded].forEach(t => {
         t.classList.remove('active');
         t.setAttribute('aria-selected', 'false');
         t.setAttribute('tabindex', '-1');
     });
-    [panelProfit, panelAds, panelReorder].forEach(p => {
+    [panelProfit, panelAds, panelReorder, panelLanded].forEach(p => {
         p.hidden = true;
         p.classList.remove('active');
     });
@@ -490,20 +589,27 @@ function showTab(tab) {
         tabAds.setAttribute('tabindex', '0');
         panelAds.hidden = false;
         panelAds.classList.add('active');
-    } else {
+    } else if (tab === 'reorder') {
         tabReorder.classList.add('active');
         tabReorder.setAttribute('aria-selected', 'true');
         tabReorder.setAttribute('tabindex', '0');
         panelReorder.hidden = false;
         panelReorder.classList.add('active');
+    } else {
+        tabLanded.classList.add('active');
+        tabLanded.setAttribute('aria-selected', 'true');
+        tabLanded.setAttribute('tabindex', '0');
+        panelLanded.hidden = false;
+        panelLanded.classList.add('active');
     }
 }
 
 tabProfit.addEventListener('click', () => showTab('profit'));
 tabAds.addEventListener('click', () => showTab('ads'));
 tabReorder.addEventListener('click', () => showTab('reorder'));
+tabLanded.addEventListener('click', () => showTab('landed'));
 
-[tabProfit, tabAds, tabReorder].forEach(btn => {
+[tabProfit, tabAds, tabReorder, tabLanded].forEach(btn => {
     btn.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -515,12 +621,19 @@ tabReorder.addEventListener('click', () => showTab('reorder'));
 
 adsCalculateBtn.addEventListener('click', calculateAds);
 reorderCalculateBtn.addEventListener('click', calculateReorder);
+landedCalculateBtn.addEventListener('click', calculateLanded);
 
 // Initial state for ads
 [adsAcos, adsRoas, adsCpc, adsCtr, adsConversion, adsBreakeven].forEach(el => setStatValue(el, null));
 
 // Initial state for reorder
 [reorderDaysLeft, reorderStockout, reorderSafetyUnits, reorderPoint, reorderByDate, reorderQty].forEach(el => {
+    el.textContent = '—';
+    el.classList.remove('positive', 'warn', 'negative');
+});
+
+// Initial state for landed
+[landedProductTotal, landedFreightCost, landedDuty, landedOther, landedTotalCost, landedPerUnit, landedPercent].forEach(el => {
     el.textContent = '—';
     el.classList.remove('positive', 'warn', 'negative');
 });
