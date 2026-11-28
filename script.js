@@ -339,55 +339,173 @@ function calculateAds() {
     }
 }
 
+// ===== Reorder Planner =====
+const reorderStockInput = document.getElementById('reorder-stock');
+const reorderDailySalesInput = document.getElementById('reorder-daily-sales');
+const reorderLeadTimeInput = document.getElementById('reorder-lead-time');
+const reorderSafetyDaysInput = document.getElementById('reorder-safety-days');
+const reorderCoverDaysInput = document.getElementById('reorder-cover-days');
+const reorderCalculateBtn = document.getElementById('reorder-calculate-btn');
+const reorderError = document.getElementById('reorder-error');
+const reorderVerdict = document.getElementById('reorder-verdict');
+
+const reorderDaysLeft = document.getElementById('reorder-days-left');
+const reorderStockout = document.getElementById('reorder-stockout');
+const reorderSafetyUnits = document.getElementById('reorder-safety-units');
+const reorderPoint = document.getElementById('reorder-point');
+const reorderByDate = document.getElementById('reorder-by-date');
+const reorderQty = document.getElementById('reorder-qty');
+
+function showReorderError(message) {
+    reorderError.textContent = message;
+    [reorderDaysLeft, reorderStockout, reorderSafetyUnits, reorderPoint, reorderByDate, reorderQty].forEach(el => setStatValue(el, null));
+    reorderVerdict.textContent = '';
+    reorderVerdict.className = 'ads-verdict';
+    clearCardColors();
+}
+
+function clearReorderError() {
+    reorderError.textContent = '';
+}
+
+function formatDate(date) {
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function addDays(date, days) {
+    const result = new Date(date);
+    result.setDate(result.getDate() + days);
+    return result;
+}
+
+function clearCardColors() {
+    [reorderDaysLeft, reorderStockout, reorderSafetyUnits, reorderPoint, reorderByDate, reorderQty].forEach(el => {
+        el.classList.remove('positive', 'warn', 'negative');
+    });
+}
+
+function calculateReorder() {
+    const stock = parseFloat(reorderStockInput.value);
+    const dailySales = parseFloat(reorderDailySalesInput.value);
+    const leadTime = parseFloat(reorderLeadTimeInput.value);
+    const safetyDays = parseFloat(reorderSafetyDaysInput.value);
+    const coverDays = parseFloat(reorderCoverDaysInput.value);
+
+    const inputs = [stock, dailySales, leadTime, safetyDays, coverDays];
+
+    if (!validateInputs(inputs)) {
+        showReorderError('Please fill in all fields with valid numbers (0 or greater).');
+        return;
+    }
+
+    if (dailySales <= 0) {
+        showReorderError('Daily sales must be greater than 0.');
+        return;
+    }
+
+    clearReorderError();
+
+    const daysLeft = Math.ceil(stock / dailySales);
+    const stockoutDate = addDays(new Date(), daysLeft);
+    const safetyUnits = Math.ceil(dailySales * safetyDays);
+    const reorderPointUnits = Math.ceil(dailySales * (leadTime + safetyDays));
+    const daysUntilReorder = daysLeft - leadTime - safetyDays;
+    const reorderBy = daysUntilReorder <= 0 ? 'Now' : formatDate(addDays(new Date(), daysUntilReorder));
+    const suggestedQty = Math.ceil(dailySales * coverDays);
+
+    setStatValue(reorderDaysLeft, daysLeft, false);
+    setStatValue(reorderStockout, stockoutDate, false); // We'll override the text
+    reorderStockout.textContent = formatDate(stockoutDate);
+    reorderStockout.classList.remove('positive', 'warn', 'negative');
+    setStatValue(reorderSafetyUnits, safetyUnits, false);
+    setStatValue(reorderPoint, reorderPointUnits, false);
+    reorderByDate.textContent = reorderBy;
+    reorderByDate.classList.remove('positive', 'warn', 'negative');
+    setStatValue(reorderQty, suggestedQty, false);
+
+    // Verdict
+    const thresholdReorder = leadTime + safetyDays;
+    const thresholdStockout = leadTime;
+
+    if (daysLeft > thresholdReorder) {
+        reorderVerdict.textContent = 'Stock is healthy';
+        reorderVerdict.className = 'ads-verdict profitable';
+        reorderDaysLeft.classList.add('positive');
+        reorderStockout.classList.add('positive');
+    } else if (daysLeft > thresholdStockout) {
+        reorderVerdict.textContent = 'Reorder now';
+        reorderVerdict.className = 'ads-verdict barely';
+        reorderDaysLeft.classList.add('warn');
+        reorderStockout.classList.add('warn');
+    } else {
+        const shortfall = leadTime - daysLeft;
+        reorderVerdict.textContent = `You will run out ${shortfall} day${shortfall !== 1 ? 's' : ''} before new stock arrives`;
+        reorderVerdict.className = 'ads-verdict losing';
+        reorderDaysLeft.classList.add('negative');
+        reorderStockout.classList.add('negative');
+    }
+}
+
 // Tab switching
 const tabProfit = document.getElementById('tab-profit');
 const tabAds = document.getElementById('tab-ads');
+const tabReorder = document.getElementById('tab-reorder');
 const panelProfit = document.getElementById('panel-profit');
 const panelAds = document.getElementById('panel-ads');
+const panelReorder = document.getElementById('panel-reorder');
 
 function showTab(tab) {
+    // Reset all
+    [tabProfit, tabAds, tabReorder].forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+        t.setAttribute('tabindex', '-1');
+    });
+    [panelProfit, panelAds, panelReorder].forEach(p => {
+        p.hidden = true;
+        p.classList.remove('active');
+    });
+
     if (tab === 'profit') {
         tabProfit.classList.add('active');
         tabProfit.setAttribute('aria-selected', 'true');
         tabProfit.setAttribute('tabindex', '0');
-        tabAds.classList.remove('active');
-        tabAds.setAttribute('aria-selected', 'false');
-        tabAds.setAttribute('tabindex', '-1');
         panelProfit.hidden = false;
         panelProfit.classList.add('active');
-        panelAds.hidden = true;
-        panelAds.classList.remove('active');
-    } else {
+    } else if (tab === 'ads') {
         tabAds.classList.add('active');
         tabAds.setAttribute('aria-selected', 'true');
         tabAds.setAttribute('tabindex', '0');
-        tabProfit.classList.remove('active');
-        tabProfit.setAttribute('aria-selected', 'false');
-        tabProfit.setAttribute('tabindex', '-1');
         panelAds.hidden = false;
         panelAds.classList.add('active');
-        panelProfit.hidden = true;
-        panelProfit.classList.remove('active');
+    } else {
+        tabReorder.classList.add('active');
+        tabReorder.setAttribute('aria-selected', 'true');
+        tabReorder.setAttribute('tabindex', '0');
+        panelReorder.hidden = false;
+        panelReorder.classList.add('active');
     }
 }
 
 tabProfit.addEventListener('click', () => showTab('profit'));
 tabAds.addEventListener('click', () => showTab('ads'));
+tabReorder.addEventListener('click', () => showTab('reorder'));
 
-tabProfit.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        showTab('profit');
-    }
-});
-tabAds.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        showTab('ads');
-    }
+[tabProfit, tabAds, tabReorder].forEach(btn => {
+    btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const tab = btn.id.replace('tab-', '');
+            showTab(tab);
+        }
+    });
 });
 
 adsCalculateBtn.addEventListener('click', calculateAds);
+reorderCalculateBtn.addEventListener('click', calculateReorder);
 
 // Initial state for ads
 [adsAcos, adsRoas, adsCpc, adsCtr, adsConversion, adsBreakeven].forEach(el => setStatValue(el, null));
+
+// Initial state for reorder
+[reorderDaysLeft, reorderStockout, reorderSafetyUnits, reorderPoint, reorderByDate, reorderQty].forEach(el => setStatValue(el, null));

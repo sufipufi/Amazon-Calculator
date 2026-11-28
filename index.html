@@ -21,6 +21,7 @@
         <nav class="tabs" role="tablist" aria-label="Calculator tools">
             <button role="tab" id="tab-profit" class="tab-btn active" aria-selected="true" aria-controls="panel-profit" tabindex="0">Profit Calculator</button>
             <button role="tab" id="tab-ads" class="tab-btn" aria-selected="false" aria-controls="panel-ads" tabindex="-1">Ads Calculator</button>
+            <button role="tab" id="tab-reorder" class="tab-btn" aria-selected="false" aria-controls="panel-reorder" tabindex="-1">Reorder Planner</button>
         </nav>
 
         <div class="tab-panel active" id="panel-profit" role="tabpanel" aria-labelledby="tab-profit">
@@ -179,6 +180,69 @@
                     </article>
                 </div>
                 <p id="ads-verdict" class="ads-verdict"></p>
+            </section>
+        </div>
+
+        <div class="tab-panel" id="panel-reorder" role="tabpanel" aria-labelledby="tab-reorder" hidden>
+            <section class="card form-card">
+                <h2>Reorder Planner</h2>
+                <form id="reorder-form">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="reorder-stock">Current Stock (units)</label>
+                            <input type="number" id="reorder-stock" step="1" min="0" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="reorder-daily-sales">Average Daily Sales (units)</label>
+                            <input type="number" id="reorder-daily-sales" step="0.01" min="0.01" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="reorder-lead-time">Supplier Lead Time (days)</label>
+                            <input type="number" id="reorder-lead-time" step="1" min="0" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="reorder-safety-days">Safety Stock (days of cover)</label>
+                            <input type="number" id="reorder-safety-days" step="1" min="0" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="reorder-cover-days">Days of Stock to Order</label>
+                            <input type="number" id="reorder-cover-days" step="1" min="1" required>
+                        </div>
+                    </div>
+                    <p id="reorder-error" class="form-error" aria-live="polite"></p>
+                    <button type="button" id="reorder-calculate-btn" class="btn-primary">Calculate</button>
+                </form>
+            </section>
+
+            <section class="card results-card">
+                <h2>Results</h2>
+                <div class="stats-row" id="reorder-results">
+                    <article class="stat-card">
+                        <div class="stat-label">Days of Stock Left</div>
+                        <div class="stat-value" id="reorder-days-left">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Stockout Date</div>
+                        <div class="stat-value" id="reorder-stockout">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Safety Stock (units)</div>
+                        <div class="stat-value" id="reorder-safety-units">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Reorder Point (units)</div>
+                        <div class="stat-value" id="reorder-point">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Reorder By Date</div>
+                        <div class="stat-value" id="reorder-by-date">—</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-label">Suggested Order Qty</div>
+                        <div class="stat-value" id="reorder-qty">—</div>
+                    </article>
+                </div>
+                <p id="reorder-verdict" class="ads-verdict"></p>
             </section>
         </div>
     </main>
